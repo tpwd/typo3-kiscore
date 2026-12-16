@@ -13,7 +13,7 @@ the built-in page cache as well.
 ### 1. Install the extension
 
 ```bash
-composer require "tpwd/typo3-kiscore:^2.1.1"
+composer require "tpwd/typo3-kiscore:^2.1.2"
 ```
 
 Version 2.1.1 and later send reports after the page response.
@@ -54,7 +54,7 @@ separately in [Analytics → AI crawlers](https://toolkit.kiscore.ai/dashboard/c
 
 ## Schnellstart
 
-1. Installiere die Extension mit `composer require "tpwd/typo3-kiscore:^2.1.1"`.
+1. Installiere die Extension mit `composer require "tpwd/typo3-kiscore:^2.1.2"`.
 2. Wähle in KIscore das passende Projekt und öffne [Einstellungen → Traffic-Tracking](https://toolkit.kiscore.ai/dashboard/integration) → **TYPO3**. Kopiere den Schlüssel und bearbeite die Website in der TYPO3-Site-Konfiguration.
 3. Speichere ihn im Feld **KIscore-Verbindungsschlüssel**. Liegt die Konfiguration in Git, setze den Schlüssel als private Servervariable und trage im Feld `%env(KISCORE_CONNECTION_KEY)%` ein. Starte PHP nach Änderungen an den Umgebungsvariablen neu und leere den Konfigurationscache.
 4. Öffne auf einer Testwebsite im Browser eine Seite mit `?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test`.
@@ -97,12 +97,10 @@ The extension skips form submissions, AJAX, alternative page types, prefetches,
 redirects, error pages and backend previews. PHP-FPM and LiteSpeed can close
 the visitor connection before sending the report.
 
-> **Unreleased changes after 2.1.1**
->
-> The development version limits the referrer to its scheme and host.
-> It skips empty responses (204 and 205), missing or invalid IPs and cases
-> where TYPO3 resolves only the address of a configured proxy. An unconfigured
-> proxy can still appear as a single visitor.
+Since 2.1.2, the extension sends only the scheme and host of the referrer.
+It skips empty responses (204 and 205), missing or invalid visitor IPs and
+requests for which TYPO3 resolves only the address of a configured proxy.
+An unconfigured proxy can still appear as a single visitor.
 
 ## Development
 

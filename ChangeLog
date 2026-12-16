@@ -1,4 +1,5 @@
-Unreleased
+Version 2.1.2, 16 December 2026
+[DOC] Clarify site settings, connection keys and reverse proxy configuration
 [BUGFIX] Send only scheme and host of the referring page
 [BUGFIX] Skip reports with missing or invalid visitor addresses and unresolved configured proxies
 [BUGFIX] Skip HTTP 204, 205 and explicitly non-HTML content types
