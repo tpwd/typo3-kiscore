@@ -2,8 +2,26 @@
 <xliff version="1.0">
   <file source-language="en" target-language="de" datatype="plaintext" original="messages">
     <body>
-      <trans-unit id="connectionKey.label"><source>KIscore connection key</source><target>KIscore-Verbindungsschlüssel</target></trans-unit>
-      <trans-unit id="connectionKey.description"><source>Paste the connection key from the KIscore dashboard, or use %env(KISCORE_CONNECTION_KEY)% to keep it out of versioned site configuration.</source><target>Füge den Verbindungsschlüssel aus dem KIscore-Dashboard ein oder verwende %env(KISCORE_CONNECTION_KEY)%, damit er nicht in der versionierten Site-Konfiguration steht.</target></trans-unit>
+      <trans-unit id="connectionKey.label">
+        <source>KIscore connection key</source>
+        <target>KIscore-Verbindungsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="connectionKey.description">
+        <source>Copy the key for this site from KIscore under Settings → Traffic tracking → TYPO3. If your configuration is in Git, set the key on the server and enter %env(KISCORE_CONNECTION_KEY)% here.</source>
+        <target>Kopiere den Schlüssel für diese Website in KIscore unter Einstellungen → Traffic-Tracking → TYPO3. Liegt die Konfiguration in Git, speichere den Schlüssel auf dem Server und trage hier %env(KISCORE_CONNECTION_KEY)% ein.</target>
+      </trans-unit>
+      <trans-unit id="siteId.label">
+        <source>KIscore site ID</source>
+        <target>KIscore-Site-ID</target>
+      </trans-unit>
+      <trans-unit id="trackingSecret.label">
+        <source>KIscore tracking secret</source>
+        <target>KIscore-Tracking-Secret</target>
+      </trans-unit>
+      <trans-unit id="legacy.description">
+        <source>Only used by older installations without a connection key. Both the site ID and the tracking secret are required.</source>
+        <target>Ältere Installationen ohne Verbindungsschlüssel benötigen die Site-ID und das Tracking-Secret.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

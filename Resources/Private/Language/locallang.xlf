@@ -2,8 +2,21 @@
 <xliff version="1.0">
   <file source-language="en" datatype="plaintext" original="messages">
     <body>
-      <trans-unit id="connectionKey.label"><source>KIscore connection key</source></trans-unit>
-      <trans-unit id="connectionKey.description"><source>Paste the connection key from the KIscore dashboard, or use %env(KISCORE_CONNECTION_KEY)% to keep it out of versioned site configuration.</source></trans-unit>
+      <trans-unit id="connectionKey.label">
+        <source>KIscore connection key</source>
+      </trans-unit>
+      <trans-unit id="connectionKey.description">
+        <source>Copy the key for this site from KIscore under Settings → Traffic tracking → TYPO3. If your configuration is in Git, set the key on the server and enter %env(KISCORE_CONNECTION_KEY)% here.</source>
+      </trans-unit>
+      <trans-unit id="siteId.label">
+        <source>KIscore site ID</source>
+      </trans-unit>
+      <trans-unit id="trackingSecret.label">
+        <source>KIscore tracking secret</source>
+      </trans-unit>
+      <trans-unit id="legacy.description">
+        <source>Only used by older installations without a connection key. Both the site ID and the tracking secret are required.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -1,8 +1,8 @@
 <?php
 
 $EM_CONF['kiscore'] = [
-    'title' => 'Ki-Score',
-    'description' => 'TYPO3 extension to integrate kiscore.ai, AI bot detection and analysis.',
+    'title' => 'KIscore',
+    'description' => 'Track AI crawlers and visits from AI assistants with KIscore for TYPO3 12, 13 and 14.',
     'category' => 'services',
     'author' => 'TPWD AG',
     'author_email' => 'hello@tpwd.de',

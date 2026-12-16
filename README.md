@@ -1,70 +1,112 @@
-# Ki-Score TYPO3 extension
+# KIscore for TYPO3
 
-TYPO3 extension to integrate kiscore.ai, AI bot detection and analysis.
+See which AI crawlers read your pages and which AI assistants send you visitors.
+The extension runs in TYPO3’s frontend middleware and reports requests from
+the built-in page cache as well.
 
-## Installation
+**TYPO3 12, 13 and 14 · Composer · One connection key per site**
+
+[Set up tracking](#setup) · [Einrichtung auf Deutsch](#schnellstart) · [Troubleshooting](#troubleshooting)
+
+## Setup
+
+### 1. Install the extension
 
 ```bash
-composer require tpwd/typo3-kiscore
+composer require "tpwd/typo3-kiscore:^2.1.1"
 ```
 
-## Configuration
+Version 2.1.1 and later send reports after the page response.
 
-Use extension 2.1.1 or later for deferred delivery. In the KIscore dashboard, copy the
-connection key for your website. Edit the site's configuration in TYPO3, paste
-it into **KIscore connection key**, and save.
+### 2. Choose your site
 
-The extension splits the key internally and authenticates tracking requests.
-Missing or malformed keys send no data. Existing installations with separate
-`kiscore_site_id` and `kiscore_tracking_secret` remain supported; a supplied
-connection key takes precedence.
+Select the matching project in KIscore. Open [Settings → Traffic tracking](https://toolkit.kiscore.ai/dashboard/integration)
+and choose **TYPO3**. Copy its connection key. In the TYPO3 backend, open
+**Site Configuration** and edit the site you want to connect.
 
-Keep the key out of versioned `config/sites/*/config.yaml` by setting the private
-hosting variable `KISCORE_CONNECTION_KEY` and entering
-`%env(KISCORE_CONNECTION_KEY)%` in the connection key field:
+### 3. Save the connection key
+
+Paste the value into **KIscore connection key** and save. If your site
+configuration is in Git, set `KISCORE_CONNECTION_KEY` in the private PHP
+environment and enter `%env(KISCORE_CONNECTION_KEY)%` in the field instead.
+
+In `config/sites/<site>/config.yaml`, this looks like
 
 ```yaml
 kiscore_connection_key: '%env(KISCORE_CONNECTION_KEY)%'
 ```
 
-The variable is available to the TYPO3 PHP process and is scoped to this site
-by the YAML reference. Multiple sites may reference different variable names.
-After changing the environment, restart PHP and flush TYPO3's configuration cache.
+Use a separate variable for each site. After changing the environment,
+restart PHP and flush the TYPO3 configuration cache.
 
-## Features
+### 4. Verify tracking
 
-The referrer and proxy checks below describe the unreleased changes after 2.1.1.
+On a staging site connected to a test project, open a page in a browser and
+append the following to its URL. If the URL already has a query, start with `&`.
 
-- Reports every page a visitor or crawler opens, including pages from the TYPO3 page cache. Form submits, AJAX and page-type requests, prefetches, redirects, error pages and backend previews are not reported
-- Sends the user agent, visitor IP, page path with its `utm_*` parameters and
-  only the scheme and host of the referring page. Referrer paths and queries
-  stay on your server.
-- Recognises visits referred by AI assistants via referer or `utm_source`
-- Compatible with TYPO3 12, 13 and 14
-- The page is delivered first: the report is sent after the response (PHP-FPM and LiteSpeed close the connection before it), with short timeouts, and errors never reach the visitor
-- Pages served by a cache in front of TYPO3 (Varnish, nginx, a CDN or EXT:staticfilecache) never reach the extension and are not reported. Exclude AI crawlers from that cache if you need their visits
+```text
+?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test
+```
 
-## Visitor IP behind a reverse proxy or CDN
+This test counts as a ChatGPT visit in [Analytics → AI referrals](https://toolkit.kiscore.ai/dashboard/ai-referrals).
+The same visitor counts once per day and source. Crawler requests appear
+separately in [Analytics → AI crawlers](https://toolkit.kiscore.ai/dashboard/crawlers).
 
-Set `[SYS][reverseProxyIP]` in the TYPO3 Install Tool to the addresses of your
-trusted proxies. Set `[SYS][reverseProxyHeaderMultiValue]` to the position
-your proxy controls in `X-Forwarded-For`. For example, use `last` when one
-trusted proxy appends the connecting visitor's address. Check the actual chain
-when several proxies are involved.
+## Schnellstart
 
-The extension relies on TYPO3's resolved client address. It skips requests with
-missing or invalid IPs and requests where a configured proxy's own address is
-still returned. An unconfigured proxy can still appear as a single visitor.
+1. Installiere die Extension mit `composer require "tpwd/typo3-kiscore:^2.1.1"`.
+2. Wähle in KIscore das passende Projekt und öffne [Einstellungen → Traffic-Tracking](https://toolkit.kiscore.ai/dashboard/integration) → **TYPO3**. Kopiere den Schlüssel und bearbeite die Website in der TYPO3-Site-Konfiguration.
+3. Speichere ihn im Feld **KIscore-Verbindungsschlüssel**. Liegt die Konfiguration in Git, setze den Schlüssel als private Servervariable und trage im Feld `%env(KISCORE_CONNECTION_KEY)%` ein. Starte PHP nach Änderungen an den Umgebungsvariablen neu und leere den Konfigurationscache.
+4. Öffne auf einer Testwebsite im Browser eine Seite mit `?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test`.
+   Bei vorhandenen Parametern beginne mit `&`. Der Aufruf zählt unter **Analytics → KI-Verweise** als ChatGPT-Besuch, einmal je Besucher, Tag und Quelle. Crawler findest du unter **Analytics → KI-Crawler**.
 
-## Tests
+## Troubleshooting
 
-This extension ships with a minimal PHPUnit setup to help increase software quality.
+| Symptom | What to check |
+| --- | --- |
+| No data for one site | Verify the project, the complete connection key and the PHP environment for that site. |
+| Fewer visits than expected | Check whether a CDN, Varnish, nginx or EXT:staticfilecache serves the page before TYPO3 runs. |
+| Different visitors counted as one | Check the visitor IP resolved by TYPO3 and the reverse proxy settings below. |
 
-- Install dev dependencies:
-  ```bash
-  composer install
-  ```
-- Run the unit tests:
-  ```bash
-  composer test
-  ```
+Requests served by TYPO3’s own page cache reach the extension. For caches
+in front of TYPO3, consider exclusions for AI crawler requests and URLs
+with `utm_source`. Referrals identified only by their referrer can still
+bypass TYPO3 on cache hits.
+
+### Reverse proxy or CDN
+
+List only the addresses of trusted proxies in `[SYS][reverseProxyIP]`.
+Configure `[SYS][reverseProxyHeaderMultiValue]` to select the position your
+proxy controls in `X-Forwarded-For`. Use `last` when a single trusted proxy
+appends the visitor’s IP. Check the actual chain if you have multiple proxies.
+
+### Existing installations
+
+The extension still supports `kiscore_site_id` and `kiscore_tracking_secret`.
+A connection key takes precedence. A malformed key disables reporting
+even if legacy credentials are present.
+
+## What is sent
+
+The extension reports frontend page requests with the user agent, visitor IP,
+page path, `utm_*` parameters and referrer. KIscore keeps AI crawler requests
+and visits attributed to AI assistants and discards unrelated traffic.
+The secret travels in the `X-Kiscore-Tracking-Secret` header.
+
+The extension skips form submissions, AJAX, alternative page types, prefetches,
+redirects, error pages and backend previews. PHP-FPM and LiteSpeed can close
+the visitor connection before sending the report.
+
+> **Unreleased changes after 2.1.1**
+>
+> The development version limits the referrer to its scheme and host.
+> It skips empty responses (204 and 205), missing or invalid IPs and cases
+> where TYPO3 resolves only the address of a configured proxy. An unconfigured
+> proxy can still appear as a single visitor.
+
+## Development
+
+```bash
+composer install
+composer test
+```

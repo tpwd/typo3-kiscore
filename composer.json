@@ -1,7 +1,7 @@
 {
 	"name": "tpwd/typo3-kiscore",
 	"type": "typo3-cms-extension",
-	"description": "TYPO3 extension to integrate kiscore.ai, AI bot detection and analysis.",
+	"description": "Track AI crawlers and visits from AI assistants with KIscore for TYPO3 12, 13 and 14.",
 	"license": "GPL-2.0+",
 	"support": {
 		"issues": "https://github.com/tpwd/typo3-kiscore/issues"

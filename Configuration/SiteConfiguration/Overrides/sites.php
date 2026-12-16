@@ -15,8 +15,8 @@ $GLOBALS['SiteConfiguration']['site']['columns']['kiscore_connection_key'] = [
     ],
 ];
 $GLOBALS['SiteConfiguration']['site']['columns']['kiscore_site_id'] = [
-    'label' => 'Ki-Score Site ID',
-    'description' => 'Only needed without a connection key, as in extension version 2.0.',
+    'label' => 'LLL:EXT:kiscore/Resources/Private/Language/locallang.xlf:siteId.label',
+    'description' => 'LLL:EXT:kiscore/Resources/Private/Language/locallang.xlf:legacy.description',
     'config' => [
         'type' => 'input',
         'eval' => 'trim',
@@ -24,8 +24,8 @@ $GLOBALS['SiteConfiguration']['site']['columns']['kiscore_site_id'] = [
 ];
 
 $GLOBALS['SiteConfiguration']['site']['columns']['kiscore_tracking_secret'] = [
-    'label' => 'Ki-Score Tracking Secret',
-    'description' => 'Only needed without a connection key, as in extension version 2.0. Without a key or both values no requests are tracked.',
+    'label' => 'LLL:EXT:kiscore/Resources/Private/Language/locallang.xlf:trackingSecret.label',
+    'description' => 'LLL:EXT:kiscore/Resources/Private/Language/locallang.xlf:legacy.description',
     'config' => [
         'type' => 'input',
         'eval' => 'trim',
