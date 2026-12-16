@@ -10,7 +10,7 @@ composer require tpwd/typo3-kiscore
 
 ## Configuration
 
-Requires extension 2.1.0 or later. In the KIscore dashboard, copy the
+Use extension 2.1.1 or later for deferred delivery. In the KIscore dashboard, copy the
 connection key for your website. Edit the site's configuration in TYPO3, paste
 it into **KIscore connection key**, and save.
 
@@ -33,15 +33,28 @@ After changing the environment, restart PHP and flush TYPO3's configuration cach
 
 ## Features
 
+The referrer and proxy checks below describe the unreleased changes after 2.1.1.
+
 - Reports every page a visitor or crawler opens, including pages from the TYPO3 page cache. Form submits, AJAX and page-type requests, prefetches, redirects, error pages and backend previews are not reported
-- Sends user agent, referer, client IP and the page path with its `utm_*`
-  parameters to kiscore.ai; other query parameters stay on your server, as
-  they can hold tokens or email addresses
+- Sends the user agent, visitor IP, page path with its `utm_*` parameters and
+  only the scheme and host of the referring page. Referrer paths and queries
+  stay on your server.
 - Recognises visits referred by AI assistants via referer or `utm_source`
 - Compatible with TYPO3 12, 13 and 14
 - The page is delivered first: the report is sent after the response (PHP-FPM and LiteSpeed close the connection before it), with short timeouts, and errors never reach the visitor
-- Behind a reverse proxy, load balancer or CDN, set TYPO3's `reverseProxyIP` (Install Tool, `[SYS][reverseProxyIP]`). Otherwise every visitor is reported with the proxy's address and visits from AI assistants collapse into one per day
 - Pages served by a cache in front of TYPO3 (Varnish, nginx, a CDN or EXT:staticfilecache) never reach the extension and are not reported. Exclude AI crawlers from that cache if you need their visits
+
+## Visitor IP behind a reverse proxy or CDN
+
+Set `[SYS][reverseProxyIP]` in the TYPO3 Install Tool to the addresses of your
+trusted proxies. Set `[SYS][reverseProxyHeaderMultiValue]` to the position
+your proxy controls in `X-Forwarded-For`. For example, use `last` when one
+trusted proxy appends the connecting visitor's address. Check the actual chain
+when several proxies are involved.
+
+The extension relies on TYPO3's resolved client address. It skips requests with
+missing or invalid IPs and requests where a configured proxy's own address is
+still returned. An unconfigured proxy can still appear as a single visitor.
 
 ## Tests
 

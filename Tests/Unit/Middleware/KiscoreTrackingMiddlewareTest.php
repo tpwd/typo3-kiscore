@@ -30,7 +30,7 @@ class KiscoreTrackingMiddlewareTest extends TestCase
             'base' => 'https://example.com/',
             'kiscore_connection_key' => 'test-site.test-secret',
         ]);
-        $request = (new ServerRequest('https://example.com/?utm_source=chatgpt.com', 'GET'))
+        $request = (new ServerRequest('https://example.com/?utm_source=chatgpt.com', 'GET', null, [], ['REMOTE_ADDR' => '203.0.113.7']))
             ->withAttribute('site', $site)
             ->withAttribute('applicationType', 1);
         $response = new Response();
@@ -69,6 +69,7 @@ class KiscoreTrackingMiddlewareTest extends TestCase
             self::assertSame('KIscore-TYPO3/2.1.1', $history[0]['request']->getHeaderLine('User-Agent'));
             $payload = json_decode((string)$history[0]['request']->getBody(), true, 512, JSON_THROW_ON_ERROR);
             self::assertSame('/?utm_source=chatgpt.com', $payload['url']);
+            self::assertSame('203.0.113.7', $payload['ip']);
             self::assertFalse($history[0]['options']['allow_redirects']);
         } finally {
             if ($previousHttp === null) {
@@ -85,7 +86,7 @@ class KiscoreTrackingMiddlewareTest extends TestCase
             'base' => 'https://example.com/',
             'kiscore_connection_key' => 'test-site.test-secret',
         ]);
-        $request = (new ServerRequest('https://example.com/kontakt', 'POST'))
+        $request = (new ServerRequest('https://example.com/kontakt', 'POST', null, [], ['REMOTE_ADDR' => '203.0.113.7']))
             ->withAttribute('site', $site)
             ->withAttribute('applicationType', 1);
         $response = new Response();
@@ -101,6 +102,10 @@ class KiscoreTrackingMiddlewareTest extends TestCase
         };
 
         self::assertSame($response, $middleware->process($request, $handler));
+        $withoutIp = (new ServerRequest('https://example.com/kontakt', 'GET'))
+            ->withAttribute('site', $site)
+            ->withAttribute('applicationType', 1);
+        self::assertSame($response, $middleware->process($withoutIp, $handler));
         self::assertSame(0, $middleware->deferred);
     }
 

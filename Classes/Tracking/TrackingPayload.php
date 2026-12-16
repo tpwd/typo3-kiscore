@@ -16,7 +16,6 @@ final class TrackingPayload
      * Byte limits the Ki-Score API accepts per field
      */
     private const USER_AGENT_BYTES = 1024;
-    private const REFERER_BYTES = 2048;
     private const URL_BYTES = 2048;
 
     /**
@@ -26,7 +25,7 @@ final class TrackingPayload
     {
         $payload = [
             'user_agent' => self::truncate($request->getHeaderLine('User-Agent'), self::USER_AGENT_BYTES),
-            'referer' => self::truncate($request->getHeaderLine('Referer'), self::REFERER_BYTES),
+            'referer' => self::refererOrigin($request->getHeaderLine('Referer')),
             'url' => self::truncate(self::trackedUrl($request), self::URL_BYTES),
         ];
 
@@ -37,6 +36,22 @@ final class TrackingPayload
         }
 
         return $payload;
+    }
+
+    private static function refererOrigin(string $referer): string
+    {
+        // Referrer paths and query strings can contain conversations or tokens.
+        $parts = parse_url(trim($referer));
+        $scheme = strtolower($parts['scheme'] ?? '');
+        $host = strtolower($parts['host'] ?? '');
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return '';
+        }
+        if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+            && !filter_var(trim($host, '[]'), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            return '';
+        }
+        return $scheme . '://' . $host;
     }
 
     /**
@@ -59,13 +74,34 @@ final class TrackingPayload
 
     private static function clientIp(ServerRequestInterface $request): string
     {
-        // NormalizedParams honours TYPO3's reverse proxy configuration
+        // Only TYPO3 decides which proxies to trust. It returns REMOTE_ADDR
+        // when it could not resolve a client behind a configured proxy.
+        $peer = self::normalizeIp((string)($request->getServerParams()['REMOTE_ADDR'] ?? ''));
         $normalizedParams = $request->getAttribute('normalizedParams');
-        if ($normalizedParams instanceof NormalizedParams) {
-            return $normalizedParams->getRemoteAddress();
+        if (!$normalizedParams instanceof NormalizedParams) {
+            return $peer;
         }
 
-        return (string)($request->getServerParams()['REMOTE_ADDR'] ?? '');
+        $ip = self::normalizeIp($normalizedParams->getRemoteAddress());
+        return $normalizedParams->isBehindReverseProxy() && $ip === $peer ? '' : $ip;
+    }
+
+    private static function normalizeIp(string $value): string
+    {
+        $address = trim($value);
+        if (!filter_var($address, FILTER_VALIDATE_IP)) {
+            return '';
+        }
+        $packed = inet_pton($address);
+        if ($packed === false) {
+            return '';
+        }
+        // Use the same daily visitor hash for IPv4 and IPv4-mapped IPv6.
+        if (str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+            $packed = substr($packed, 12);
+        }
+        $ip = inet_ntop($packed);
+        return $ip === false || $ip === '0.0.0.0' || $ip === '::' ? '' : $ip;
     }
 
     private static function truncate(string $value, int $maxBytes): string

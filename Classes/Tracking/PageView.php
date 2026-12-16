@@ -21,13 +21,13 @@ final class PageView
         }
 
         $status = $response->getStatusCode();
-        if ($status < 200 || $status >= 300) {
+        if ($status < 200 || $status >= 300 || $status === 204 || $status === 205) {
             return false;
         }
 
         // JSON, XML sitemaps and feeds are page types, not pages
-        $contentType = strtolower($response->getHeaderLine('Content-Type'));
-        if ($contentType !== '' && !str_contains($contentType, 'text/html')) {
+        $contentType = trim(explode(';', $response->getHeaderLine('Content-Type'), 2)[0]);
+        if ($contentType !== '' && strcasecmp($contentType, 'text/html') !== 0) {
             return false;
         }
         $pageType = $request->getQueryParams()['type'] ?? '0';

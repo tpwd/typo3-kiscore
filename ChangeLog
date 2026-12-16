@@ -1,3 +1,8 @@
+Unreleased
+[BUGFIX] Send only scheme and host of the referring page
+[BUGFIX] Skip reports with missing or invalid visitor addresses and unresolved configured proxies
+[BUGFIX] Skip HTTP 204, 205 and explicitly non-HTML content types
+
 Version 2.1.1, 13 November 2026
 [BUGFIX] Send the report after the page is delivered instead of before; a slow KIscore API no longer delays every page
 [BUGFIX] Report page views only: no form submits, HEAD or OPTIONS requests, AJAX and page-type requests, prefetches, error pages or backend previews

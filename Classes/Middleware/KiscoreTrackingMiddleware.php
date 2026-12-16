@@ -60,6 +60,10 @@ class KiscoreTrackingMiddleware implements MiddlewareInterface
         }
 
         $payload = TrackingPayload::fromRequest($request);
+        if (!isset($payload['ip'])) {
+            // Otherwise the API would count the sending server as the visitor.
+            return;
+        }
         $this->afterResponse(function () use ($settings, $payload): void {
             $this->sendTrackingData($settings, $payload);
         });
